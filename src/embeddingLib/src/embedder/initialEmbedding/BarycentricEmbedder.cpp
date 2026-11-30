@@ -1,42 +1,126 @@
-#include "initialEmbedder/BarycentricEmbedder.hpp"
+#include <random>
+
+#include "BarycentricEmbedder.hpp"
 
 #include "GraphAlgorithms.hpp"
+#include "Rand.hpp"
 
 std::vector<NodeId> BarycentricEmbedder::computeCornerNodes(std::vector<std::vector<double>>& distanceFromCorners) {
-    //TODO: Make it general over amount of corners
-    std::vector<double>& distancesFromOne = distanceFromCorners[0];
-    std::vector<double>& distancesFromTwo = distanceFromCorners[1];
-    std::vector<double>& distancesFromThree = distanceFromCorners[2];
 
     const std::function<double(NodeId, NodeId)> weightF = GraphAlgo::vertexWeightFunc(this->graph, this->opts.embeddingDimension);
+    std::vector<NodeId> corners;
 
+    //First two corners are always the same
     std::vector<double> distances = GraphAlgo::calculateShortestPaths(this->graph, 0, weightF);
-    const auto firstCorner = static_cast<NodeId>(
-                std::distance(distances.begin(), std::max_element(distances.begin(), distances.end())));
+    corners.push_back(static_cast<NodeId>(
+                std::distance(distances.begin(), std::max_element(distances.begin(), distances.end()))));
     distances.clear();
 
-    distancesFromOne = GraphAlgo::calculateShortestPaths(this->graph, firstCorner, weightF);
-    const auto secondCorner = static_cast<NodeId>(
-        std::distance(distancesFromOne.begin(), std::max_element(distancesFromOne.begin(), distancesFromOne.end())));
+    distanceFromCorners[0] = GraphAlgo::calculateShortestPaths(this->graph, corners[0], weightF);
+    corners.push_back(static_cast<NodeId>(
+        std::distance(distanceFromCorners[0].begin(), std::max_element(distanceFromCorners[0].begin(), distanceFromCorners[0].end()))));
 
-    distancesFromTwo = GraphAlgo::calculateShortestPaths(this->graph, secondCorner, weightF);
+    distanceFromCorners[1] = GraphAlgo::calculateShortestPaths(this->graph, corners[1], weightF);
 
-    // Calculate node with the furthest summed distance from first and second corner
-    NodeId thirdCorner = 0;
-    double maxSummedDist = distancesFromOne[0] + distancesFromTwo[0];
-    // TODO: Parallel?
-    for (NodeId v = 0; v < this->graph.getNumVertices(); v++) {
-        if (v == firstCorner || v == secondCorner) continue;
+    // Calculate further corners that maximize distance to all other corners
+    for (size_t i = 2; i < numberAnchors; i++) {
+        double maxSummedDist = 0.0;
+        NodeId newCorner = 0;
+        for (NodeId v = 0; v < this->graph.getNumVertices(); v++) {
+            if (std::ranges::find(corners, v) != corners.end()) {
+                continue;
+            }
 
-        if (distancesFromOne[v] + distancesFromTwo[v] > maxSummedDist) {
-            thirdCorner = v;
-            maxSummedDist = distancesFromOne[v] + distancesFromTwo[v];
+            double dist = 0.0;
+            for (size_t j = 0; j < i; j++) {
+                dist += distanceFromCorners[j][v];
+            }
+
+            if (dist > maxSummedDist) {
+                maxSummedDist = dist;
+                newCorner = v;
+            }
+        }
+        corners.push_back(newCorner);
+        distanceFromCorners[i] = GraphAlgo::calculateShortestPaths(this->graph, newCorner, weightF);
+    }
+
+    return corners;
+}
+
+void BarycentricEmbedder::embedAnchors(const std::vector<NodeId>& corners, const std::vector<std::vector<double>>& distances) {
+    // stochastic Gradient Descent
+
+    //initialize corner embeddings with random coordinates
+    std::vector cornerEmb(corners.size(), std::vector<double>(opts.embeddingDimension));
+    for (auto& corner : cornerEmb) {
+        for (auto& coord : corner) {
+            coord = Rand::randomDouble(-1.0, 1.0);
         }
     }
 
-    distancesFromThree = GraphAlgo::calculateShortestPaths(this->graph, thirdCorner, weightF);
+    //get all pairs
+    std::vector<std::pair<NodeId, NodeId>> pairs;
+    for (int v = 0; v < corners.size() - 1; v++) {
+        for (int u = v + 1; u < corners.size(); u++) {
+            pairs.emplace_back(v, u);
+        }
+    }
 
-    return {firstCorner, secondCorner, thirdCorner};
+    std::vector<size_t> order(pairs.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::mt19937 gen;
+
+    //compute min and max weight
+    double wMin = std::numeric_limits<double>::infinity();
+    double wMax = 0.0;
+    for (auto& [fst, snd] : pairs) {
+        const double dist = distances[fst][corners[snd]];
+        if (dist < wMin) wMin = dist;
+        if (dist > wMax) wMax = dist;
+    }
+
+    // max number of iterations
+    constexpr size_t tMax = 15;
+    constexpr double eps = 0.1;
+
+    const double etaMax = 1. / wMin;
+    const double etaMin = eps / wMax;
+    const double etaDist = (etaMax - etaMin) / tMax;
+
+    //TODO: Do convergence loop
+    // for annealing schedule
+    for (size_t t = 0; t < tMax; t++) {
+        const double eta = etaMax - static_cast<double>(t) * etaDist;
+        //get random order
+        std::shuffle(order.begin(), order.end(), gen);
+
+        // foreach corner pair in random order
+        for (const unsigned long p : order) {
+            const auto& [fst, snd] = pairs[p];
+            const double graphDist = distances[fst][corners[snd]];
+            const double weight = 1. / (graphDist * graphDist);
+            const double mu = std::min(1.0, eta * weight);
+            const std::vector<double> direction = directionalVector(cornerEmb[snd], cornerEmb[fst]);
+            const double posDist = length(direction);
+            const double factor = (posDist - graphDist) / (2.0 * posDist);
+            std::vector<double> r(cornerEmb[fst].size());
+            for (size_t coord = 0; coord < r.size(); coord++) {
+                r[coord] = factor + direction[coord];
+            }
+
+            for (size_t coord = 0; coord < r.size(); coord++) {
+                cornerEmb[fst][coord] -= mu * r[coord];
+                cornerEmb[snd][coord] += mu * r[coord];
+            }
+        }
+    }
+
+
+    //copy corner embeddings to initEmb
+    for (size_t v = 0; v < corners.size(); v++) {
+        initEmb[corners[v]] = cornerEmb[v];
+    }
 }
 
 void BarycentricEmbedder::computeBarycentricCoords(const std::vector<NodeId>& corners,
@@ -82,12 +166,7 @@ std::vector<std::vector<double> > BarycentricEmbedder::getInitialEmbedding() {
         timer->stopTiming("computeCorners");
 
         timer->startTiming("EmbedAnchors", "Embed anchor points");
-        const double angleGap = 2. / static_cast<double>(numberAnchors);
-        // loop over all corner points
-        for (size_t i = 0; i < numberAnchors; i++) {
-            initEmb[corners[i]][0] = std::cos(static_cast<double>(i) * angleGap * std::numbers::pi_v<double>);
-            initEmb[corners[i]][1] = std::sin(static_cast<double>(i) * angleGap * std::numbers::pi_v<double>);
-        }
+        embedAnchors(corners, distanceFromCorners);
         timer->stopTiming("EmbedAnchors");
 
         // Embed all other points

@@ -43,8 +43,9 @@ class GraphAlgo {
 
     static std::function<double(NodeId, NodeId)> vertexWeightFunc(Graph& g, double embDim) {
         return [&g, embDim](const NodeId a, const NodeId b) -> double {
-            const double wa = g.getNumNeighbors(a);
-            const double wb = g.getNumNeighbors(b);
+            const double totalDeg = 2.0 * g.getNumEdges();
+            const double wa = g.getNumNeighbors(a) / totalDeg;
+            const double wb = g.getNumNeighbors(b) / totalDeg;
             return Toolkit::myPow(wa * wb, 1.0 / embDim);
         };
     }

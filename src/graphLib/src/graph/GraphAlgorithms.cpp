@@ -143,7 +143,6 @@ std::pair<Graph, std::vector<EdgeId>> GraphAlgo::coarsenGraph(const Graph &g, co
     return std::make_pair(result, resultEdgeMap);
 }
 
-//TODO: Change signature
 std::vector<double> GraphAlgo::calculateShortestPaths(const Graph &g, NodeId origin,
                                                    const std::function<double(NodeId, NodeId)>& weightFunc) {
 
@@ -175,38 +174,6 @@ std::vector<double> GraphAlgo::calculateShortestPaths(const Graph &g, NodeId ori
             }
         }
     }
-
-
-    //TODO: Use Dijkstra and an edge weight function
-    /*
-    const int N = g.getNumVertices();
-
-    std::vector<int> distance(N, -1);
-
-    // do BFS to calculate connected components
-    std::vector<int> currQueue;
-    std::vector<int> nextQueue;
-    currQueue.push_back(origin);
-    int currDist = 0;
-
-    while (!currQueue.empty()) {
-        for (int x : currQueue) {
-            // node already visited, we can skip it
-            if (distance[x] != -1) {
-                continue;
-            }
-            distance[x] = currDist;
-            // add neighbors (that are not already explored) to queue
-            for (int y : g.getNeighbors(x)) {
-                nextQueue.push_back(y);
-            }
-        }
-        // update queues
-        currDist++;
-        currQueue = nextQueue;
-        nextQueue.clear();
-    }
-    */
 
     return distance;
 }
