@@ -48,6 +48,15 @@ std::vector<NodeId> BarycentricEmbedder::computeCornerNodes(std::vector<std::vec
     return corners;
 }
 
+void BarycentricEmbedder::embedAnchorsCircular(const std::vector<NodeId>& corners, [[maybe_unused]]const std::vector<std::vector<double> >& distances) {
+    const double angleGap = 2. / static_cast<double>(numberAnchors);
+    // loop over all corner points
+    for (size_t i = 0; i < numberAnchors; i++) {
+        initEmb[corners[i]][0] = std::cos(static_cast<double>(i) * angleGap * std::numbers::pi_v<double>);
+        initEmb[corners[i]][1] = std::sin(static_cast<double>(i) * angleGap * std::numbers::pi_v<double>);
+    }
+}
+
 void BarycentricEmbedder::embedAnchors(const std::vector<NodeId>& corners, const std::vector<std::vector<double>>& distances) {
     // stochastic Gradient Descent
 
@@ -104,14 +113,10 @@ void BarycentricEmbedder::embedAnchors(const std::vector<NodeId>& corners, const
             const std::vector<double> direction = directionalVector(cornerEmb[snd], cornerEmb[fst]);
             const double posDist = length(direction);
             const double factor = (posDist - graphDist) / (2.0 * posDist);
-            std::vector<double> r(cornerEmb[fst].size());
-            for (size_t coord = 0; coord < r.size(); coord++) {
-                r[coord] = factor + direction[coord];
-            }
-
-            for (size_t coord = 0; coord < r.size(); coord++) {
-                cornerEmb[fst][coord] -= mu * r[coord];
-                cornerEmb[snd][coord] += mu * r[coord];
+            for (size_t coord = 0; coord < opts.embeddingDimension; coord++) {
+                const double r = factor + direction[coord];
+                cornerEmb[fst][coord] -= mu * r;
+                cornerEmb[snd][coord] += mu * r;
             }
         }
     }
@@ -133,7 +138,7 @@ void BarycentricEmbedder::computeBarycentricCoords(const std::vector<NodeId>& co
         std::vector<double> invDist(corners.size());
         double denom = 0.0;
         for (size_t c = 0; c < corners.size(); c++) {
-            invDist[c] = 1. / distanceFromCorners[c][v];
+            invDist[c] = 1. / Toolkit::myPow(distanceFromCorners[c][v], static_cast<double>(numberAnchors));
             denom += invDist[c];
         }
 

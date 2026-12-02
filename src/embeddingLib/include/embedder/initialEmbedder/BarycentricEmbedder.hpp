@@ -8,6 +8,7 @@ class BarycentricEmbedder : public InitialEmbedderInterface {
     size_t numberAnchors;
 
     std::vector<NodeId> computeCornerNodes(std::vector<std::vector<double>>& distanceFromCorners);
+    void embedAnchorsCircular(const std::vector<NodeId>& corners, const std::vector<std::vector<double>>& distances);
     void embedAnchors(const std::vector<NodeId>& corners, const std::vector<std::vector<double>>& distances);
     void computeBarycentricCoords(const std::vector<NodeId>& corners,
                                   const std::vector<std::vector<double>>& distanceFromCorners);
@@ -30,7 +31,7 @@ class BarycentricEmbedder : public InitialEmbedderInterface {
     }
 
     public:
-    explicit BarycentricEmbedder(const Graph& graph, const EmbedderOptions& opts, size_t corners = 20)
+    explicit BarycentricEmbedder(const Graph& graph, const EmbedderOptions& opts, size_t corners = 15)
                 : InitialEmbedderInterface(graph, opts), numberAnchors(corners) {
 
     }
