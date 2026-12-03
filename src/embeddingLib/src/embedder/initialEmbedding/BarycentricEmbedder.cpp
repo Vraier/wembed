@@ -102,7 +102,7 @@ void BarycentricEmbedder::embedAnchors(const std::vector<NodeId>& corners, const
     for (size_t t = 0; t < tMax; t++) {
         const double eta = etaMax - static_cast<double>(t) * etaDist;
         //get random order
-        std::shuffle(order.begin(), order.end(), gen);
+        std::shuffle(order.begin(), order.end(), gen); //TODO: Is it actually shuffled here?
 
         // foreach corner pair in random order
         for (const unsigned long p : order) {
