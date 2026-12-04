@@ -35,7 +35,8 @@ def main():
     options.maxIterations = args.iterations
     options.learningRate = args.speed
     options.lrCoolingFactor = args.cooling
-    options.layeredEmbedding = args.layered
+    options.initialEmbedder = args.initial_embedder
+    options.anchorNodes = args.anchor_nodes
     options.centreScale = args.centre
 
     embedder = wembed.createEmbedder(graph, options)
