@@ -10,7 +10,9 @@ def main():
     parser.add_argument('-o', '--output', required=False, help='Output embedding file path')
 
     parser.add_argument('--seed', type=int, default=1, help='Seed used during embedding. -1 uses time as seed')
-    parser.add_argument('--layered', action='store_true', help='Use a layered embedding')
+    parser.add_argument('--initial-embedder', type=int, default=0, help="Embedder used for the initial embedding "
+                                                                        "(0=Random(Default), 1=Uniform, 2=layered, 3=barycentric)")
+    parser.add_argument('--anchor-nodes', type=int, default=0, help="Number of anchors used for the barycentric embedder")
 
     parser.add_argument('--dim', type=int, default=4, help='Embedding dimensions')
     parser.add_argument('--dim-hint', type=float, default=4, help='Embedding dimensions hint')
