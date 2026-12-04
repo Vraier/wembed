@@ -177,6 +177,8 @@ void addOptions(CLI::App& app, Options& opts) {
         ->capture_default_str()->group(embedding);
     app.add_option("--initial-embedder", eo.initEmb, "Type of Initial Embedder used to get starting positions (0=Random; 1=Uniform; 2=Layered; 3=Barycentric)")
         ->capture_default_str()->group(embedding);
+    app.add_option("--anchor-nodes", eo.anchorNodes, "Number of anchor points for the barycentric embedder. Will always use at least dim + 1 anchors")
+        ->capture_default_str()->group(embedding);
     app.add_option("--dim", eo.embeddingDimension, "Embedding dimension")
         ->capture_default_str()->group(embedding);
     app.add_option("--dim-hint", eo.dimensionHint, "Dimension hint. Negative values use dim as dimension hint.")

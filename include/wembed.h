@@ -91,9 +91,9 @@ struct Options {
     int32_t embeddingDimension = 4;
     bool useUnitWeights = false;                      // true: degree-based weights; false: unit weights
     double dimensionHint = -1.0;                 // hint for the dimension of the input graph (-1 = auto)
-    //bool layeredEmbedding = false;               // multilevel embedding via graph coarsening
 
     InitialEmbedder initEmb = RandomInitialEmbedder;
+    size_t anchorNodes = 0;
 
     // Force parameters
     SpatialIndex indexType = IndexSprk;

@@ -31,9 +31,13 @@ class BarycentricEmbedder : public InitialEmbedderInterface {
     }
 
     public:
-    explicit BarycentricEmbedder(const Graph& graph, const EmbedderOptions& opts, size_t corners = 15)
-                : InitialEmbedderInterface(graph, opts), numberAnchors(corners) {
-
+    explicit BarycentricEmbedder(const Graph& graph, const EmbedderOptions& opts)
+                : InitialEmbedderInterface(graph, opts) {
+        if (opts.anchorNodes < opts.embeddingDimension + 1) {
+            numberAnchors = opts.embeddingDimension + 1;
+        } else {
+            numberAnchors = opts.anchorNodes;
+        }
     }
 
     ~BarycentricEmbedder() override = default;

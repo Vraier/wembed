@@ -230,6 +230,7 @@ Embedder createEmbedder(const Graph& g, const Options& options) {
     opts.dimensionHint = options.dimensionHint;
     opts.indexType = toInternalIndexType(options.indexType);
     opts.initEmbType = toInternalInitialEmbType(options.initEmb);
+    opts.anchorNodes = options.anchorNodes;
     opts.dynamicQueryBuffer = options.dynamicQueryBuffer;
     opts.centreScale = options.centreScale;
     opts.expansionStretch = options.expansionStretch;

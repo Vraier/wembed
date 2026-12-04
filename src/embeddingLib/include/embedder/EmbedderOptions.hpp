@@ -47,6 +47,7 @@ struct EmbedderOptions {
     WeightType weightType = WeightType::Degree;  // determines how the weights are initially set
     IndexType indexType = IndexType::Sprk;  // determines the type of index used for the embedding
     InitialEmbType initEmbType = InitialEmbType::RandomInitialEmbedder;
+    size_t anchorNodes = 0;
     double doublingFactor = 4.0;  // growth of the weight-class bounds; 4 was briefly benchmarked
     double dynamicQueryBuffer = -1.0;  // rembed DynamicQuery: 3/d was briefly benchmarked
     double dynamicQueryMinReuses = 2.0;  // internal: steps a fresh buffer must be expected to survive to be worth
