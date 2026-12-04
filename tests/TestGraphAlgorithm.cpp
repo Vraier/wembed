@@ -108,29 +108,29 @@ TEST(GraphAlgorithm, ShortestPaths) {
 
     std::vector<double> shortestPaths3 = GraphAlgo::calculateShortestPaths(g, 1, GraphAlgo::vertexWeightFunc(g, 2));
 
-    const double sqrt6 = std::sqrt(6.0);
-    const double sqrt8 = std::sqrt(8.0);
-    const double sqrt12 = std::sqrt(12.);
+    const double sqrt3 = std::sqrt(3.0);
+    const double sqrt32 = std::sqrt(32.0);
+    const double sqrt128 = std::sqrt(128.0);
 
-    EXPECT_DOUBLE_EQ(shortestPaths3[0], 2.);
+    EXPECT_DOUBLE_EQ(shortestPaths3[0], 0.125);
     EXPECT_DOUBLE_EQ(shortestPaths3[1], 0.);
-    EXPECT_DOUBLE_EQ(shortestPaths3[2], sqrt8);
-    EXPECT_DOUBLE_EQ(shortestPaths3[3], 2. + sqrt8);
-    EXPECT_DOUBLE_EQ(shortestPaths3[4], sqrt12 + sqrt8);
-    EXPECT_DOUBLE_EQ(shortestPaths3[5], sqrt6 + sqrt12 + sqrt8);
-    EXPECT_DOUBLE_EQ(shortestPaths3[6], sqrt6 + sqrt12 + sqrt8);
+    EXPECT_DOUBLE_EQ(shortestPaths3[2], 1. / sqrt32);
+    EXPECT_DOUBLE_EQ(shortestPaths3[3], 1. / sqrt32 + 0.125);
+    EXPECT_DOUBLE_EQ(shortestPaths3[4], sqrt3 / 8.0 + 1.0 / sqrt32);
+    EXPECT_DOUBLE_EQ(shortestPaths3[5], sqrt3 / sqrt128 + sqrt3 / 8.0 + 1.0 / sqrt32);
+    EXPECT_DOUBLE_EQ(shortestPaths3[6], sqrt3 / sqrt128 + sqrt3 / 8.0 + 1.0 / sqrt32);
 
     std::vector<double> shortestPaths4 = GraphAlgo::calculateShortestPaths(g, 5, GraphAlgo::vertexWeightFunc(g, 3));
 
-    const double thirdro4 = Toolkit::myPow(4.0, 1.0 / 3.0);
-    const double thirdro6 = Toolkit::myPow(6.0, 1.0 / 3.0);
-    const double thirdro12 = Toolkit::myPow(12.0, 1.0 / 3.0);
+    const double thirdro3 = Toolkit::myPow(3.0, 1.0 / 3.0);
+    const double thirdro32 = Toolkit::myPow(32.0, 1.0 / 3.0);
+    const double thirdro128 = Toolkit::myPow(128.0, 1.0 / 3.0);
 
-    EXPECT_DOUBLE_EQ(shortestPaths4[0], 2.0 + thirdro12 + thirdro6);
-    EXPECT_DOUBLE_EQ(shortestPaths4[1], 2.0 + thirdro12 + thirdro6);
-    EXPECT_DOUBLE_EQ(shortestPaths4[2], thirdro12 + thirdro6);
-    EXPECT_DOUBLE_EQ(shortestPaths4[3], thirdro4 + thirdro12 + thirdro6);
-    EXPECT_DOUBLE_EQ(shortestPaths4[4], thirdro6);
+    EXPECT_DOUBLE_EQ(shortestPaths4[0], thirdro3 / thirdro128 + thirdro3 / 4.0 + 1.0 / thirdro32);
+    EXPECT_DOUBLE_EQ(shortestPaths4[1], thirdro3 / thirdro128 + thirdro3 / 4.0 + 1.0 / thirdro32);
+    EXPECT_DOUBLE_EQ(shortestPaths4[2], thirdro3 / thirdro128 + thirdro3 / 4.0);
+    EXPECT_DOUBLE_EQ(shortestPaths4[3], thirdro3 / thirdro128 + thirdro3 / 4.0 + 0.25);
+    EXPECT_DOUBLE_EQ(shortestPaths4[4], thirdro3 / thirdro128);
     EXPECT_DOUBLE_EQ(shortestPaths4[5], 0.0);
-    EXPECT_DOUBLE_EQ(shortestPaths4[6], thirdro4);
+    EXPECT_DOUBLE_EQ(shortestPaths4[6], 0.25);
 }
