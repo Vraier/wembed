@@ -11,16 +11,22 @@ std::vector<NodeId> BarycentricEmbedder::computeCornerNodes(std::vector<std::vec
     std::vector<NodeId> corners;
 
     //First two corners are always the same
+    timer->startTiming("sssp", "Computing Single Source Shortest Path");
     std::vector<double> distances = GraphAlgo::calculateShortestPaths(this->graph, 0, weightF);
+    timer->stopTiming("sssp");
     corners.push_back(static_cast<NodeId>(
                 std::distance(distances.begin(), std::max_element(distances.begin(), distances.end()))));
     distances.clear();
 
+    timer->startTiming("sssp", "Computing Single Source Shortest Path");
     distanceFromCorners[0] = GraphAlgo::calculateShortestPaths(this->graph, corners[0], weightF);
+    timer->stopTiming("sssp");
     corners.push_back(static_cast<NodeId>(
         std::distance(distanceFromCorners[0].begin(), std::max_element(distanceFromCorners[0].begin(), distanceFromCorners[0].end()))));
 
+    timer->startTiming("sssp", "Computing Single Source Shortest Path");
     distanceFromCorners[1] = GraphAlgo::calculateShortestPaths(this->graph, corners[1], weightF);
+    timer->stopTiming("sssp");
 
     // Calculate further corners that maximize distance to all other corners
     for (size_t i = 2; i < numberAnchors; i++) {
@@ -42,7 +48,9 @@ std::vector<NodeId> BarycentricEmbedder::computeCornerNodes(std::vector<std::vec
             }
         }
         corners.push_back(newCorner);
+        timer->startTiming("sssp", "Computing Single Source Shortest Path");
         distanceFromCorners[i] = GraphAlgo::calculateShortestPaths(this->graph, newCorner, weightF);
+        timer->stopTiming("sssp");
     }
 
     return corners;
