@@ -16,6 +16,13 @@ PYBIND11_MODULE(wembed, m) {
         .value("IndexSprk", wembed::IndexSprk)
         .export_values();
 
+    py::enum_<wembed::InitialEmbedder>(m, "InitialEmbedder")
+    .value("RandomInitialEmbedder", wembed::RandomInitialEmbedder)
+    .value("UniformInitialEmbedder", wembed::UniformInitialEmbedder)
+    .value("LayeredInitialEmbedder", wembed::LayeredInitialEmbedder)
+    .value("BarycentricInitialEmbedder", wembed::BarycentricInitialEmbedder)
+    .export_values();
+
     py::enum_<wembed::OptimizerType>(m, "OptimizerType")
         .value("OptimizerSimple", wembed::OptimizerSimple)
         .value("OptimizerAdam", wembed::OptimizerAdam)

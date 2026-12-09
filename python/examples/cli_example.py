@@ -10,7 +10,7 @@ def main():
     parser.add_argument('-o', '--output', required=False, help='Output embedding file path')
 
     parser.add_argument('--seed', type=int, default=1, help='Seed used during embedding. -1 uses time as seed')
-    parser.add_argument('--initial-embedder', type=int, default=0, help="Embedder used for the initial embedding "
+    parser.add_argument('--initial-embedder', type=int, choices=range(4), default=0, help="Embedder used for the initial embedding "
                                                                         "(0=Random(Default), 1=Uniform, 2=layered, 3=barycentric)")
     parser.add_argument('--anchor-nodes', type=int, default=0, help="Number of anchors used for the barycentric embedder")
 
@@ -29,13 +29,20 @@ def main():
 
     graph = wembed.graphFromEdgeListFile(args.input)
 
+    initial_embedders = {
+        0: wembed.RandomInitialEmbedder,
+        1: wembed.UniformInitialEmbedder,
+        2: wembed.LayeredInitialEmbedder,
+        3: wembed.BarycentricInitialEmbedder,
+    }
+
     options = wembed.Options()
     options.embeddingDimension = args.dim
     options.dimensionHint = args.dim_hint
     options.maxIterations = args.iterations
     options.learningRate = args.speed
     options.lrCoolingFactor = args.cooling
-    options.initialEmbedder = args.initial_embedder
+    options.initialEmbedder = initial_embedders[args.initial_embedder]
     options.anchorNodes = args.anchor_nodes
     options.centreScale = args.centre
 
