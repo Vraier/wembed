@@ -154,23 +154,17 @@ std::vector<double> GraphAlgo::calculateShortestPaths(const Graph &g, NodeId ori
 
     while (!queue.empty()) {
         //Pick vertex with the smallest distance to origin
-        //TODO: Use a faster queue
-        size_t smallestIDX = 0;
-        for (size_t i = 1; i < queue.size(); i++) {
-            if (distance[queue[i]] < distance[queue[smallestIDX]]) {
-                smallestIDX = i;
-            }
-        }
-        const NodeId smallest = queue[smallestIDX];
-        queue.erase(queue.begin() + static_cast<std::vector<NodeId>::difference_type>(smallestIDX));
+        std::ranges::pop_heap(queue, std::greater<>());
+        const NodeId smallest = queue.back();
+        queue.pop_back();
 
         //explore neighbors
-        std::vector<NodeId> neighbours = g.getNeighbors(smallest);
-        for (auto neighbour : neighbours ) {
+        for (auto neighbour : g.getNeighbors(smallest)) {
             const double dist = distance[smallest] + weightFunc(smallest, neighbour);
             if (dist < distance[neighbour]) {
                 distance[neighbour] = dist;
                 queue.push_back(neighbour);
+                std::ranges::push_heap(queue);
             }
         }
     }
