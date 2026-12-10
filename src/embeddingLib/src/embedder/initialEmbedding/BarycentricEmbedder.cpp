@@ -122,7 +122,7 @@ void BarycentricEmbedder::embedAnchors(const std::vector<NodeId>& corners, const
             const double posDist = length(direction);
             const double factor = (posDist - graphDist) / (2.0 * posDist);
             for (size_t coord = 0; coord < opts.embeddingDimension; coord++) {
-                const double r = factor + direction[coord];
+                const double r = factor * direction[coord];
                 cornerEmb[fst][coord] -= mu * r;
                 cornerEmb[snd][coord] += mu * r;
             }
