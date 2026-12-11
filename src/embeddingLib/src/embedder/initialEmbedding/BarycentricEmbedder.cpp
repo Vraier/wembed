@@ -2,6 +2,8 @@
 
 #include "BarycentricEmbedder.hpp"
 
+#include <iostream>
+
 #include "GraphAlgorithms.hpp"
 #include "Rand.hpp"
 
@@ -103,14 +105,13 @@ void BarycentricEmbedder::embedAnchors(const std::vector<NodeId>& corners, const
 
     const double etaMax = 1. / wMin;
     const double etaMin = eps / wMax;
-    const double etaDist = (etaMax - etaMin) / tMax;
+    const double lambda = std::log(etaMax / etaMin) / (static_cast<double>(tMax) - 1.0);
 
-    //TODO: Do convergence loop
-    // for annealing schedule
     for (size_t t = 0; t < tMax; t++) {
-        const double eta = etaMax - static_cast<double>(t) * etaDist;
+        const double eta = etaMax * std::exp(-1.0 * lambda * static_cast<double>(t));
+
         //get random order
-        std::shuffle(order.begin(), order.end(), gen); //TODO: Is it actually shuffled here?
+        std::shuffle(order.begin(), order.end(), gen);
 
         // foreach corner pair in random order
         for (const unsigned long p : order) {
@@ -122,6 +123,7 @@ void BarycentricEmbedder::embedAnchors(const std::vector<NodeId>& corners, const
             const double posDist = length(direction);
             const double factor = (posDist - graphDist) / (2.0 * posDist);
             for (size_t coord = 0; coord < opts.embeddingDimension; coord++) {
+                // factor + direction is somehow better, but wrong
                 const double r = factor * direction[coord];
                 cornerEmb[fst][coord] -= mu * r;
                 cornerEmb[snd][coord] += mu * r;
