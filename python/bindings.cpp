@@ -21,6 +21,7 @@ PYBIND11_MODULE(wembed, m) {
     .value("UniformInitialEmbedder", wembed::UniformInitialEmbedder)
     .value("LayeredInitialEmbedder", wembed::LayeredInitialEmbedder)
     .value("BarycentricInitialEmbedder", wembed::BarycentricInitialEmbedder)
+    .value("SGDInitialEmbedder", wembed::SGDInitialEmbedder)
     .export_values();
 
     py::enum_<wembed::OptimizerType>(m, "OptimizerType")

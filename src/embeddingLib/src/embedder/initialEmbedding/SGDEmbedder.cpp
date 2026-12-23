@@ -22,29 +22,28 @@ void SGDEmbedder::computeCornerNodes() {
     timer->stopTiming("sssp");
     anchors[1] = static_cast<NodeId>(std::distance(
         distanceFromAnchors[0].begin(),
-        std::max_element(distanceFromAnchors[0].begin(), distanceFromAnchors[0].end())));
+        std::ranges::max_element(distanceFromAnchors[0])));
 
     timer->startTiming("sssp", "Computing Single Source Shortest Path");
     distanceFromAnchors[1] = GraphAlgo::calculateShortestPaths(this->graph, anchors[1], weightF);
     timer->stopTiming("sssp");
 
-    // Calculate further corners that maximize distance to all other corners
-    //TODO: try the max(min(distances))
+    // Calculate further corners that maximize minimum distance to all other corners
     for (size_t i = 2; i < numberAnchors; i++) {
-        double maxSummedDist = 0.0;
+        double maxMinDist = 0.0;
         NodeId newCorner = 0;
         for (NodeId v = 0; v < this->graph.getNumVertices(); v++) {
             if (std::ranges::find(anchors, v) != anchors.end()) {
                 continue;
             }
 
-            double dist = 0.0;
+            double minDist = std::numeric_limits<double>::infinity();
             for (size_t j = 0; j < i; j++) {
-                dist += distanceFromAnchors[j][v];
+                minDist = std::min(minDist, distanceFromAnchors[j][v]);
             }
 
-            if (dist > maxSummedDist) {
-                maxSummedDist = dist;
+            if (minDist > maxMinDist) {
+                maxMinDist = minDist;
                 newCorner = v;
             }
         }
@@ -56,7 +55,7 @@ void SGDEmbedder::computeCornerNodes() {
     }
 
     sortedAnchors = anchors;
-    std::sort(sortedAnchors.begin(), sortedAnchors.end());
+    std::ranges::sort(sortedAnchors);
 
     std::vector<std::pair<NodeId, NodeId>> pairs;
     for (int v = 0; v < numberAnchors - 1; v++) {
@@ -64,6 +63,7 @@ void SGDEmbedder::computeCornerNodes() {
             pairs.emplace_back(v, u);
         }
     }
+    anchorPairs = pairs;
 }
 
 void SGDEmbedder::embedAnchors() {
@@ -77,7 +77,7 @@ void SGDEmbedder::embedAnchors() {
     }
 
     //get all pairs
-    std::vector<std::pair<NodeId, NodeId>> pairs = this->anchorPairs;
+    const std::vector<std::pair<NodeId, NodeId>>& pairs = this->anchorPairs;
 
     std::vector<size_t> order(pairs.size());
     std::iota(order.begin(), order.end(), 0);
@@ -104,7 +104,7 @@ void SGDEmbedder::embedAnchors() {
         const double eta = etaMax * std::exp(-1.0 * lambda * static_cast<double>(t));
 
         //get random order
-        std::shuffle(order.begin(), order.end(), gen);
+        std::ranges::shuffle(order, gen);
 
         // foreach corner pair in random order
         for (const unsigned long p : order) {
@@ -131,11 +131,14 @@ void SGDEmbedder::embedAnchors() {
     }
 }
 
-void SGDEmbedder::embedNode(NodeId node) {
+void SGDEmbedder::embedNode(const NodeId node) {
     //check if it is a corner node
     if (std::ranges::find(anchors, node) != anchors.end()) {
         return;
     }
+
+    std::vector<NodeId> localNodes = this->anchors;
+    localNodes.push_back(node);
 
     //initialize position of new node
     std::vector<std::vector<double>> emb = anchorEmb;
@@ -147,7 +150,7 @@ void SGDEmbedder::embedNode(NodeId node) {
     //generate all pairs (can be preinitialized)
     std::vector<std::pair<NodeId, NodeId>> pairs = anchorPairs;
     for (size_t v = 0; v < numberAnchors; v++) {
-        pairs.emplace_back(anchors[v], node);
+        pairs.emplace_back(v, numberAnchors);
     }
 
     std::vector<size_t> order(pairs.size());
@@ -158,7 +161,7 @@ void SGDEmbedder::embedNode(NodeId node) {
     double wMin = std::numeric_limits<double>::infinity();
     double wMax = 0.0;
     for (auto& [fst, snd] : pairs) {
-        const double dist = distanceFromAnchors[fst][anchors[snd]];
+        const double dist = distanceFromAnchors[fst][localNodes[snd]];
         if (dist < wMin) wMin = dist;
         if (dist > wMax) wMax = dist;
     }
@@ -171,9 +174,29 @@ void SGDEmbedder::embedNode(NodeId node) {
     const double etaMin = eps / wMax;
     const double lambda = std::log(etaMax / etaMin) / (static_cast<double>(tMax) - 1.0);
 
-    //TODO: do sgd
+    for (size_t t = 0; t < tMax; t++) {
+        const double eta = etaMax * std::exp(-1.0 * lambda * static_cast<double>(t));
 
+        //get random order
+        std::ranges::shuffle(order, gen);
 
+        // foreach corner pair in random order
+        for (const unsigned long p : order) {
+            const auto& [fst, snd] = pairs[p];
+            const double graphDist = distanceFromAnchors[fst][localNodes[snd]];
+            const double weight = 1. / (graphDist * graphDist);
+            const double mu = std::min(1.0, eta * weight);
+            const std::vector<double> direction = directionalVector(emb[snd], emb[fst]);
+            const double posDist = length(direction);
+            const double factor = (posDist - graphDist) / (2.0 * posDist);
+            for (size_t coord = 0; coord < opts.embeddingDimension; coord++) {
+                // factor + direction is somehow better, but wrong
+                const double r = factor * direction[coord];
+                emb[fst][coord] -= mu * r;
+                emb[snd][coord] += mu * r;
+            }
+        }
+    }
 
     //Copy computed embedding
     initEmb[node] = emb.back();

@@ -11,7 +11,7 @@ def main():
 
     parser.add_argument('--seed', type=int, default=1, help='Seed used during embedding. -1 uses time as seed')
     parser.add_argument('--initial-embedder', type=int, choices=range(4), default=0, help="Embedder used for the initial embedding "
-                                                                        "(0=Random(Default), 1=Uniform, 2=layered, 3=barycentric)")
+                                                                        "(0=Random(Default), 1=Uniform, 2=layered, 3=barycentric, 4=SGD)")
     parser.add_argument('--anchor-nodes', type=int, default=0, help="Number of anchors used for the barycentric embedder")
 
     parser.add_argument('--dim', type=int, default=4, help='Embedding dimensions')
@@ -34,6 +34,7 @@ def main():
         1: wembed.UniformInitialEmbedder,
         2: wembed.LayeredInitialEmbedder,
         3: wembed.BarycentricInitialEmbedder,
+        4: wembed.SGDInitialEmbedder,
     }
 
     options = wembed.Options()

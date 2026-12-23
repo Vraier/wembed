@@ -27,7 +27,8 @@ enum InitialEmbedder : int32_t {
     RandomInitialEmbedder = 0, //random positions (default)
     UniformInitialEmbedder = 1,
     LayeredInitialEmbedder = 2,
-    BarycentricInitialEmbedder = 3
+    BarycentricInitialEmbedder = 3,
+    SGDInitialEmbedder = 4
 };
 
 enum SpatialIndex : int32_t {

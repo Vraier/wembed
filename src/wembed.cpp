@@ -202,8 +202,9 @@ static InitialEmbType toInternalInitialEmbType(InitialEmbedder emb) {
         case UniformInitialEmbedder: return InitialEmbType::UniformInitialEmbedder;
         case LayeredInitialEmbedder: return InitialEmbType::LayeredInitialEmbedder;
         case BarycentricInitialEmbedder: return InitialEmbType::BarycentricInitialEmbedder;
+        case SGDInitialEmbedder : return InitialEmbType::SGDInitialEmbedder;
+        default: return InitialEmbType::RandomInitialEmbedder;
     }
-    return InitialEmbType::RandomInitialEmbedder;
 }
 
 static LRScheduleType toInternalLRScheduleType(LRSchedule schedule) {

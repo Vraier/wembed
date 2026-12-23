@@ -10,6 +10,7 @@
 #include "LossFunction.hpp"
 #include "ParallelReduce.hpp"
 #include "ProgressEstimate.hpp"
+#include "SGDEmbedder.hpp"
 #include "UniformEmbedder.hpp"
 #include "VectorOperations.hpp"
 #include "WeightedIndex.hpp"
@@ -61,6 +62,10 @@
             }
             case InitialEmbType::BarycentricInitialEmbedder: {
                 initEmb = std::make_unique<BarycentricEmbedder>(g, opts);
+                break;
+            }
+            case InitialEmbType::SGDInitialEmbedder: {
+                initEmb = std::make_unique<SGDEmbedder>(g, opts);
                 break;
             }
         }

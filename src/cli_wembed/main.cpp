@@ -175,9 +175,9 @@ void addOptions(CLI::App& app, Options& opts) {
     const std::string embedding = "Embedding";
     app.add_option("--seed", opts.seed, "Seed used during embedding. '-1' uses time as seed")
         ->capture_default_str()->group(embedding);
-    app.add_option("--initial-embedder", eo.initEmb, "Type of Initial Embedder used to get starting positions (0=Random; 1=Uniform; 2=Layered; 3=Barycentric)")
+    app.add_option("--initial-embedder", eo.initEmb, "Type of Initial Embedder used to get starting positions (0=Random; 1=Uniform; 2=Layered; 3=Barycentric; 4=SGD)")
         ->capture_default_str()->group(embedding);
-    app.add_option("--anchor-nodes", eo.anchorNodes, "Number of anchor points for the barycentric embedder. Will always use at least dim + 1 anchors")
+    app.add_option("--anchor-nodes", eo.anchorNodes, "Number of anchor points for the barycentric and SGD embedder. Will always use at least dim + 1 anchors")
         ->capture_default_str()->group(embedding);
     app.add_option("--dim", eo.embeddingDimension, "Embedding dimension")
         ->capture_default_str()->group(embedding);
