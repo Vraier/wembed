@@ -30,22 +30,22 @@ std::vector<NodeId> BarycentricEmbedder::computeCornerNodes(std::vector<std::vec
     distanceFromCorners[1] = GraphAlgo::calculateShortestPaths(this->graph, corners[1], weightF);
     timer->stopTiming("sssp");
 
-    // Calculate further corners that maximize distance to all other corners
+    // Calculate further corners that maximize the minimum distance to other anchors
     for (size_t i = 2; i < numberAnchors; i++) {
-        double maxSummedDist = 0.0;
+        double maxMinDist = 0.0;
         NodeId newCorner = 0;
         for (NodeId v = 0; v < this->graph.getNumVertices(); v++) {
             if (std::ranges::find(corners, v) != corners.end()) {
                 continue;
             }
 
-            double dist = 0.0;
+            double minDist = std::numeric_limits<double>::infinity();
             for (size_t j = 0; j < i; j++) {
-                dist += distanceFromCorners[j][v];
+                minDist = std::min(minDist, distanceFromCorners[j][v]);
             }
 
-            if (dist > maxSummedDist) {
-                maxSummedDist = dist;
+            if (minDist > maxMinDist) {
+                maxMinDist = minDist;
                 newCorner = v;
             }
         }
